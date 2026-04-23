@@ -12,7 +12,7 @@ do
   Console.WriteLine("Enter your selection:");
   Console.WriteLine("1) Display all blogs");
   Console.WriteLine("2) Add Blog");
-  Console.WriteLine("3) Delete Blog");
+  Console.WriteLine("5) Delete Blog");
   Console.WriteLine("Enter to quit");
   string? choice = Console.ReadLine();
   Console.Clear();
@@ -66,10 +66,21 @@ do
       }
     }
   }
-  else if (choice == "3")
+  else if (choice == "5")
   {
     // delete blog
     Console.WriteLine("Choose the blog to delete:");
+    var db = new DataContext();
+    var blog = GetBlog(db);
+    if (blog != null)
+    {
+      // TODO: delete blog
+      logger.Info($"Blog (id: {blog.BlogId}) deleted");
+    }
+    else
+    {
+      logger.Error("Blog is null");
+    }
   }
   else if (String.IsNullOrEmpty(choice))
   {
@@ -79,3 +90,19 @@ do
 } while (true);
 
 logger.Info("Program ended");
+
+static Blog? GetBlog(DataContext db)
+{
+  // display all blogs
+  var blogs = db.Blogs.OrderBy(b => b.BlogId);
+  foreach (Blog b in blogs)
+  {
+    Console.WriteLine($"{b.BlogId}: {b.Name}");
+  }
+  if (int.TryParse(Console.ReadLine(), out int BlogId))
+  {
+    Blog blog = db.Blogs.FirstOrDefault(b => b.BlogId == BlogId)!;
+    return blog;
+  }
+  return null;
+}
